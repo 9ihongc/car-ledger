@@ -126,7 +126,7 @@
           <div id="panel-inst-direct" class="space-y-3">
             <div class="flex items-center gap-2">
               <div class="relative flex-1">
-                <input type="number" id="input-inst-direct" value="350000" min="0" max="5000000" step="10000" oninput="onInstallmentDirectInput(this.value)" onblur="normalizeNumberInput(this, 0, syncInstallmentDirect)" class="w-full pl-3.5 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-base font-semibold text-slate-900 focus:border-slate-800 outline-none transition-colors" />
+                <input type="number" id="input-inst-direct" value="350000" min="0" max="5000000" step="10000" oninput="onInstallmentDirectInput(this)" onblur="normalizeNumberInput(this, 0, syncInstallmentDirect)" class="w-full pl-3.5 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-base font-semibold text-slate-900 focus:border-slate-800 outline-none transition-colors" />
                 <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400">원</span>
               </div>
               <button type="button" onclick="adjustValue('input-inst-direct', 50000, syncInstallmentDirect)" class="px-3 py-2 text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-lg transition-colors shrink-0">+5만</button>
@@ -141,14 +141,14 @@
               <div>
                 <label class="block text-xs text-slate-600 mb-1">차량 가격</label>
                 <div class="relative">
-                  <input type="number" id="input-car-price" value="2500" min="0" max="30000" step="50" oninput="recalculateAll()" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-11 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
+                  <input type="number" id="input-car-price" value="2500" min="0" max="30000" step="50" oninput="onBoundedNumberInput(this)" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-11 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
                   <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">만 원</span>
                 </div>
               </div>
               <div>
                 <label class="block text-xs text-slate-600 mb-1">선수금</label>
                 <div class="relative">
-                  <input type="number" id="input-down-payment" value="700" min="0" max="30000" step="50" oninput="recalculateAll()" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-11 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
+                  <input type="number" id="input-down-payment" value="700" min="0" max="30000" step="50" oninput="onBoundedNumberInput(this)" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-11 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
                   <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">만 원</span>
                 </div>
               </div>
@@ -166,7 +166,7 @@
               <div>
                 <label class="block text-xs text-slate-600 mb-1">연 금리</label>
                 <div class="relative">
-                  <input type="number" id="input-loan-rate" inputmode="decimal" value="5.5" min="0" max="25" step="0.1" oninput="recalculateAll()" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-7 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
+                  <input type="number" id="input-loan-rate" inputmode="decimal" value="5.5" min="0" max="25" step="0.1" oninput="onBoundedNumberInput(this)" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-7 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
                   <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
                 </div>
               </div>
@@ -212,7 +212,7 @@
           <div id="panel-fuel-direct" class="space-y-3">
             <div class="flex items-center gap-2">
               <div class="relative flex-1">
-                <input type="number" id="input-fuel-direct" value="160000" min="0" max="2000000" step="10000" oninput="onFuelDirectInput(this.value)" onblur="normalizeNumberInput(this, 0, syncFuelDirect)" class="w-full pl-3.5 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-base font-semibold text-slate-900 focus:border-slate-800 outline-none transition-colors" />
+                <input type="number" id="input-fuel-direct" value="160000" min="0" max="2000000" step="10000" oninput="onFuelDirectInput(this)" onblur="normalizeNumberInput(this, 0, syncFuelDirect)" class="w-full pl-3.5 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-base font-semibold text-slate-900 focus:border-slate-800 outline-none transition-colors" />
                 <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400">원</span>
               </div>
               <button type="button" onclick="adjustValue('input-fuel-direct', 30000, syncFuelDirect)" class="px-3 py-2 text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-lg transition-colors shrink-0">+3만</button>
@@ -227,33 +227,33 @@
               <div>
                 <label class="block text-xs text-slate-600 mb-1">월 주행거리</label>
                 <div class="relative">
-                  <input type="number" id="input-fuel-km" value="1250" min="0" max="10000" step="50" oninput="recalculateAll()" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
+                  <input type="number" id="input-fuel-km" value="1250" min="0" max="10000" step="50" oninput="onBoundedNumberInput(this)" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
                   <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">km</span>
                 </div>
               </div>
               <div>
-                <label class="block text-xs text-slate-600 mb-1">평균 연비</label>
+                <label class="block text-xs text-slate-600 mb-1">평균 연비(전비)</label>
                 <div class="relative">
-                  <input type="number" id="input-fuel-eff" inputmode="decimal" value="13.0" min="0.1" max="50" step="0.5" oninput="recalculateAll()" onblur="normalizeNumberInput(this, 0.1, recalculateAll)" class="w-full pl-3 pr-11 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
-                  <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">km/L</span>
+                  <input type="number" id="input-fuel-eff" inputmode="decimal" value="13.0" min="0.1" max="50" step="0.5" oninput="onBoundedNumberInput(this)" onblur="normalizeNumberInput(this, 0.1, recalculateAll)" class="w-full pl-3 pr-14 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
+                  <span id="unit-fuel-eff" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">km/L</span>
                 </div>
               </div>
               <div>
                 <label class="block text-xs text-slate-600 mb-1">단가</label>
                 <div class="relative">
-                  <input type="number" id="input-fuel-price" value="1660" min="0" max="5000" step="10" oninput="recalculateAll()" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-7 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
+                  <input type="number" id="input-fuel-price" value="1660" min="0" max="5000" step="10" oninput="onBoundedNumberInput(this)" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-7 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
                   <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">원</span>
                 </div>
               </div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="setFuelPricePreset(1660, 13.0)" class="px-2.5 py-1 text-xs bg-white border border-slate-200 hover:bg-slate-100 rounded-md text-slate-600">휘발유 1,660원</button>
-                <button type="button" onclick="setFuelPricePreset(1530, 14.5)" class="px-2.5 py-1 text-xs bg-white border border-slate-200 hover:bg-slate-100 rounded-md text-slate-600">경유 1,530원</button>
-                <button type="button" onclick="setFuelPricePreset(1050, 9.5)" class="px-2.5 py-1 text-xs bg-white border border-slate-200 hover:bg-slate-100 rounded-md text-slate-600">LPG 1,050원</button>
-                <button type="button" onclick="setFuelPricePreset(340, 5.5)" class="px-2.5 py-1 text-xs bg-white border border-slate-200 hover:bg-slate-100 rounded-md text-slate-600">전기 340원</button>
+                <button type="button" onclick="setFuelPricePreset(1660, 13.0, 'km/L')" class="px-2.5 py-1 text-xs bg-white border border-slate-200 hover:bg-slate-100 rounded-md text-slate-600">휘발유 1,660원</button>
+                <button type="button" onclick="setFuelPricePreset(1530, 14.5, 'km/L')" class="px-2.5 py-1 text-xs bg-white border border-slate-200 hover:bg-slate-100 rounded-md text-slate-600">경유 1,530원</button>
+                <button type="button" onclick="setFuelPricePreset(1050, 9.5, 'km/L')" class="px-2.5 py-1 text-xs bg-white border border-slate-200 hover:bg-slate-100 rounded-md text-slate-600">LPG 1,050원</button>
+                <button type="button" onclick="setFuelPricePreset(340, 5.5, 'km/kWh')" class="px-2.5 py-1 text-xs bg-white border border-slate-200 hover:bg-slate-100 rounded-md text-slate-600">전기 340원</button>
               </div>
-              <span id="fuel-usage-detail" class="text-xs text-slate-500">월 약 96.2L(kWh) 사용</span>
+              <span id="fuel-usage-detail" class="text-xs text-slate-500">월 약 96.2L 사용</span>
             </div>
           </div>
         </div>
@@ -275,7 +275,7 @@
 
           <div class="space-y-3">
             <div class="relative">
-              <input type="number" id="input-insurance-annual" value="1440000" min="0" max="10000000" step="50000" oninput="onInsuranceInput(this.value)" onblur="normalizeNumberInput(this, 0, syncInsurance)" class="w-full pl-3.5 pr-16 py-2 bg-white border border-slate-300 rounded-lg text-base font-semibold text-slate-900 focus:border-slate-800 outline-none transition-colors" />
+              <input type="number" id="input-insurance-annual" value="1440000" min="0" max="10000000" step="50000" oninput="onInsuranceInput(this)" onblur="normalizeNumberInput(this, 0, syncInsurance)" class="w-full pl-3.5 pr-16 py-2 bg-white border border-slate-300 rounded-lg text-base font-semibold text-slate-900 focus:border-slate-800 outline-none transition-colors" />
               <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">원 / 연</span>
             </div>
             <input type="range" id="slider-insurance-annual" min="0" max="3500000" step="50000" value="1440000" oninput="syncInsurance(this.value)" class="w-full" />
@@ -312,7 +312,7 @@
           <div class="space-y-3">
             <div class="flex items-center gap-2">
               <div class="relative flex-1">
-                <input type="number" id="input-maintenance" value="70000" min="0" max="1000000" step="10000" oninput="onMaintenanceInput(this.value)" onblur="normalizeNumberInput(this, 0, syncMaintenance)" class="w-full pl-3.5 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-base font-semibold text-slate-900 focus:border-slate-800 outline-none transition-colors" />
+                <input type="number" id="input-maintenance" value="70000" min="0" max="1000000" step="10000" oninput="onMaintenanceInput(this)" onblur="normalizeNumberInput(this, 0, syncMaintenance)" class="w-full pl-3.5 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-base font-semibold text-slate-900 focus:border-slate-800 outline-none transition-colors" />
                 <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400">원</span>
               </div>
               <button type="button" onclick="syncMaintenance(50000)" class="px-3 py-2 text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-lg transition-colors shrink-0">5만</button>
@@ -334,7 +334,7 @@
               <span class="text-xs text-slate-400">고정비 · 연납 환산</span>
             </div>
             <div class="text-right shrink-0">
-              <span id="badge-tax" class="text-base sm:text-lg font-bold text-slate-900">23,570원</span>
+              <span id="badge-tax" class="text-base sm:text-lg font-bold text-slate-900">23,126원</span>
               <span class="text-xs text-slate-400">/ 월</span>
             </div>
           </div>
@@ -355,7 +355,7 @@
               <div>
                 <label class="block text-xs text-slate-600 mb-1">배기량</label>
                 <div class="relative">
-                  <input type="number" id="input-tax-cc" value="1598" min="0" max="7000" step="10" oninput="recalculateAll()" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
+                  <input type="number" id="input-tax-cc" value="1598" min="0" max="7000" step="10" oninput="onBoundedNumberInput(this)" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
                   <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">cc</span>
                 </div>
               </div>
@@ -394,9 +394,9 @@
           <div class="mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
               <input type="checkbox" id="checkbox-tax-prepay" checked onchange="recalculateAll()" class="w-4 h-4 rounded text-slate-800 focus:ring-slate-700 border-slate-300" />
-              <span class="text-xs sm:text-sm text-slate-700">1월 연납 할인 적용 (약 2.8%)</span>
+              <span class="text-xs sm:text-sm text-slate-700">1월 연납 할인 적용 (약 4.6%)</span>
             </label>
-            <span id="tax-annual-display" class="text-xs text-slate-500">연 282,838원</span>
+            <span id="tax-annual-display" class="text-xs text-slate-500">연 277,506원</span>
           </div>
         </div>
 
@@ -405,20 +405,20 @@
       <!-- ========================================================= -->
       <!-- 우측: 실시간 가계부 요약 (5컬럼, 데스크탑 Sticky) -->
       <!-- ========================================================= -->
-      <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+      <div id="summary-section" class="lg:col-span-5 lg:sticky lg:top-20 space-y-4 scroll-mt-20">
 
         <!-- 메인 총지출 요약 카드 -->
         <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
           <div class="text-xs text-slate-500 mb-1">월 예상 총 지출</div>
 
           <div class="flex items-baseline gap-1 my-1">
-            <span id="summary-monthly-total" class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">723,570</span>
+            <span id="summary-monthly-total" class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">723,126</span>
             <span class="text-sm font-medium text-slate-500">원 / 월</span>
           </div>
 
           <div class="flex items-center justify-between text-xs text-slate-500 pb-4 border-b border-slate-100">
             <span>연간 환산</span>
-            <span id="summary-annual-total" class="font-medium text-slate-700">연 8,682,840원</span>
+            <span id="summary-annual-total" class="font-medium text-slate-700">연 8,677,512원</span>
           </div>
 
           <!-- 고정비 vs 변동비 비교 바 -->
@@ -432,7 +432,7 @@
               <div id="bar-var" class="bg-slate-300 h-full transition-all duration-300" style="width: 32%"></div>
             </div>
             <div class="flex justify-between text-xs text-slate-500">
-              <span id="summary-fixed-amount">월 493,570원</span>
+              <span id="summary-fixed-amount">월 493,126원</span>
               <span id="summary-var-amount">월 230,000원</span>
             </div>
           </div>
@@ -450,7 +450,7 @@
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
                 <span class="text-[10px] text-slate-400">할부 제외</span>
-                <span id="donut-pure-maintenance" class="text-xs font-bold text-slate-800 mt-0.5">37.4만 원</span>
+                <span id="donut-pure-maintenance" class="text-xs font-bold text-slate-800 mt-0.5">37.3만 원</span>
               </div>
             </div>
 
@@ -485,7 +485,7 @@
   </main>
 
   <!-- 하단 기준 안내 -->
-  <footer class="max-w-5xl mx-auto px-4 sm:px-6 pb-10 pt-2">
+  <footer class="max-w-5xl mx-auto px-4 sm:px-6 pb-24 lg:pb-10 pt-2">
     <div class="border-t border-slate-200 pt-4 space-y-1.5 text-xs text-slate-400">
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5">
         <span>비영업용 승용차 세율 기준 · 실제 지출은 보험 조건과 주행 환경에 따라 달라질 수 있습니다.</span>
@@ -495,12 +495,27 @@
     </div>
   </footer>
 
+  <!-- 모바일 전용 하단 고정 요약 바 -->
+  <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <div>
+        <div class="text-[11px] text-slate-500">월 예상 총 지출</div>
+        <div class="text-base font-bold text-slate-900">
+          <span id="mobile-monthly-total">723,126</span><span class="text-xs font-medium text-slate-500 ml-0.5">원 / 월</span>
+        </div>
+      </div>
+      <button type="button" onclick="scrollToSummary()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium rounded-lg transition-colors shrink-0">
+        상세 · 저장
+      </button>
+    </div>
+  </div>
+
   <!-- 시나리오 저장 모달 -->
   <div id="save-modal" onclick="if(event.target === this) closeSaveModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
     <div class="bg-white rounded-xl max-w-sm w-full p-5 shadow-lg border border-slate-200">
       <h3 class="text-base font-bold text-slate-900 mb-1">계산 내역 저장</h3>
       <p class="text-xs text-slate-500 mb-3.5">구분하기 쉬운 이름을 입력해 주세요.</p>
-      <input type="text" id="input-scenario-name" onkeydown="if(event.key === 'Enter') confirmSaveScenario()" placeholder="예: 60개월 할부 기준" maxlength="25" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 focus:border-slate-800 outline-none mb-4" />
+      <input type="text" id="input-scenario-name" onkeydown="if(event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) confirmSaveScenario()" placeholder="예: 60개월 할부 기준" maxlength="25" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 focus:border-slate-800 outline-none mb-4" />
       <div class="flex justify-end gap-2">
         <button type="button" onclick="closeSaveModal()" class="px-3.5 py-2 text-xs sm:text-sm text-slate-600 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg">취소</button>
         <button type="button" onclick="confirmSaveScenario()" class="px-3.5 py-2 text-xs sm:text-sm font-medium text-white bg-slate-800 hover:bg-slate-900 rounded-lg">저장</button>
@@ -509,7 +524,7 @@
   </div>
 
   <!-- 하단 토스트 알림 메시지 -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 translate-y-2">
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 translate-y-2">
     <div id="toast-message" class="bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg">
       알림 메시지
     </div>
@@ -521,19 +536,30 @@
     const state = {
       installmentMode: 'direct',
       fuelMode: 'direct',
+      fuelEffUnit: 'km/L',
       taxVehicleType: 'ice',
       monthlyValues: {
         installment: 350000,
         fuel: 160000,
         insurance: 120000,
         maintenance: 70000,
-        tax: 23570,
+        tax: 23126,
       },
     };
 
     // 유틸리티 함수
     function formatNumber(num) {
       return Math.round(Number(num) || 0).toLocaleString('ko-KR');
+    }
+
+    function formatManShort(won) {
+      const n = Math.round(Number(won) || 0);
+      if (n === 0) return '0원';
+      if (n >= 10000) {
+        const man = n / 10000;
+        return `${Number.isInteger(man) ? man : man.toFixed(1)}만`;
+      }
+      return `${formatNumber(n)}원`;
     }
 
     function escapeHtml(str) {
@@ -543,6 +569,20 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function clampMaxOnly(inputEl) {
+      if (!inputEl || inputEl.value === '') return;
+      const parsed = parseFloat(inputEl.value);
+      const maxVal = inputEl.max !== '' ? parseFloat(inputEl.max) : Infinity;
+      if (Number.isFinite(parsed) && Number.isFinite(maxVal) && parsed > maxVal) {
+        inputEl.value = maxVal;
+      }
+    }
+
+    function onBoundedNumberInput(inputEl) {
+      clampMaxOnly(inputEl);
+      recalculateAll();
     }
 
     function normalizeNumberInput(inputEl, minVal, callback) {
@@ -567,6 +607,13 @@
       syncFn(next);
     }
 
+    function scrollToSummary() {
+      const target = document.getElementById('summary-section');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
     // 1. 자동차 할부금 컨트롤
     function setInstallmentMode(mode) {
       state.installmentMode = mode;
@@ -584,8 +631,9 @@
       recalculateAll();
     }
 
-    function onInstallmentDirectInput(val) {
-      const num = Math.max(0, parseInt(val, 10) || 0);
+    function onInstallmentDirectInput(inputEl) {
+      clampMaxOnly(inputEl);
+      const num = Math.max(0, parseInt(inputEl.value, 10) || 0);
       document.getElementById('slider-inst-direct').value = Math.min(num, 1500000);
       recalculateAll();
     }
@@ -614,8 +662,9 @@
       recalculateAll();
     }
 
-    function onFuelDirectInput(val) {
-      const num = Math.max(0, parseInt(val, 10) || 0);
+    function onFuelDirectInput(inputEl) {
+      clampMaxOnly(inputEl);
+      const num = Math.max(0, parseInt(inputEl.value, 10) || 0);
       document.getElementById('slider-fuel-direct').value = Math.min(num, 600000);
       recalculateAll();
     }
@@ -627,15 +676,19 @@
       recalculateAll();
     }
 
-    function setFuelPricePreset(price, eff) {
+    function setFuelPricePreset(price, eff, unit = 'km/L') {
       document.getElementById('input-fuel-price').value = price;
       document.getElementById('input-fuel-eff').value = eff;
+      state.fuelEffUnit = unit;
+      const unitEl = document.getElementById('unit-fuel-eff');
+      if (unitEl) unitEl.textContent = unit;
       recalculateAll();
     }
 
     // 3. 자동차 보험료 컨트롤
-    function onInsuranceInput(val) {
-      const num = Math.max(0, parseInt(val, 10) || 0);
+    function onInsuranceInput(inputEl) {
+      clampMaxOnly(inputEl);
+      const num = Math.max(0, parseInt(inputEl.value, 10) || 0);
       document.getElementById('slider-insurance-annual').value = Math.min(num, 3500000);
       recalculateAll();
     }
@@ -648,8 +701,9 @@
     }
 
     // 4. 소모품 · 정비 · 세차비 컨트롤
-    function onMaintenanceInput(val) {
-      const num = Math.max(0, parseInt(val, 10) || 0);
+    function onMaintenanceInput(inputEl) {
+      clampMaxOnly(inputEl);
+      const num = Math.max(0, parseInt(inputEl.value, 10) || 0);
       document.getElementById('slider-maintenance').value = Math.min(num, 300000);
       recalculateAll();
     }
@@ -705,7 +759,8 @@
       }
 
       if (isPrepay) {
-        const prepayDiscount = annualTotal * (11 / 12) * 0.03;
+        // 1월 연납 시 2~12월분(11/12) 세액의 5% 공제
+        const prepayDiscount = annualTotal * (11 / 12) * 0.05;
         annualTotal = Math.round(annualTotal - prepayDiscount);
       }
 
@@ -760,12 +815,13 @@
         const rawEff = parseFloat(document.getElementById('input-fuel-eff').value);
         const price = Math.max(0, parseFloat(document.getElementById('input-fuel-price').value) || 0);
         const usageDetailEl = document.getElementById('fuel-usage-detail');
+        const usageUnit = state.fuelEffUnit === 'km/kWh' ? 'kWh' : 'L';
 
         if (Number.isFinite(rawEff) && rawEff > 0) {
           const usageAmount = km / rawEff;
           monthlyFuel = Math.round(usageAmount * price);
           if (usageDetailEl) {
-            usageDetailEl.textContent = `월 약 ${usageAmount.toFixed(1)}L(kWh) 사용`;
+            usageDetailEl.textContent = `월 약 ${usageAmount.toFixed(1)}${usageUnit} 사용`;
           }
         } else {
           monthlyFuel = 0;
@@ -810,6 +866,7 @@
       const pureMaintenance = grandTotal - monthlyInstallment;
 
       document.getElementById('summary-monthly-total').textContent = formatNumber(grandTotal);
+      document.getElementById('mobile-monthly-total').textContent = formatNumber(grandTotal);
       document.getElementById('summary-annual-total').textContent = `연 ${formatNumber(grandTotal * 12)}원`;
 
       const fixedPct = grandTotal > 0 ? Math.round((fixedTotal / grandTotal) * 100) : 0;
@@ -966,6 +1023,7 @@
         loanMonths: document.getElementById('select-loan-months').value,
         loanRate: document.getElementById('input-loan-rate').value,
         fuelMode: state.fuelMode,
+        fuelEffUnit: state.fuelEffUnit,
         fuelKm: document.getElementById('input-fuel-km').value,
         fuelEff: document.getElementById('input-fuel-eff').value,
         fuelPrice: document.getElementById('input-fuel-price').value,
@@ -1002,20 +1060,25 @@
       }
 
       container.innerHTML = list
-        .map(
-          (item) => `
+        .map((item) => {
+          const vals = item.values || {};
+          const summaryLine = `할부 ${formatManShort(vals.installment)} · 주유 ${formatManShort(vals.fuel)} · 보험 ${formatManShort(vals.insurance)} · 정비 ${formatManShort(vals.maintenance)} · 세금 ${formatManShort(vals.tax)}`;
+          return `
           <div class="flex items-center justify-between gap-2 p-2.5 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200/80 transition-colors">
             <div class="min-w-0">
-              <div class="font-semibold text-slate-800 truncate">${escapeHtml(item.name)}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">월 ${formatNumber(item.total)}원</div>
+              <div class="flex items-baseline gap-1.5">
+                <span class="font-semibold text-slate-800 truncate">${escapeHtml(item.name)}</span>
+                <span class="text-[11px] font-bold text-slate-700 shrink-0">월 ${formatNumber(item.total)}원</span>
+              </div>
+              <div class="text-[10px] text-slate-400 truncate mt-0.5">${summaryLine}</div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" onclick="loadScenario('${escapeHtml(item.id)}')" class="px-2 py-1 text-[11px] font-medium bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded">불러오기</button>
               <button type="button" onclick="deleteScenario('${escapeHtml(item.id)}')" class="px-2 py-1 text-[11px] text-slate-400 hover:text-red-600 rounded">삭제</button>
             </div>
           </div>
-        `
-        )
+        `;
+        })
         .join('');
     }
 
@@ -1042,6 +1105,9 @@
       if (target.fuelKm !== undefined) document.getElementById('input-fuel-km').value = target.fuelKm;
       if (target.fuelEff !== undefined) document.getElementById('input-fuel-eff').value = target.fuelEff;
       if (target.fuelPrice !== undefined) document.getElementById('input-fuel-price').value = target.fuelPrice;
+      state.fuelEffUnit = target.fuelEffUnit || 'km/L';
+      const unitEl = document.getElementById('unit-fuel-eff');
+      if (unitEl) unitEl.textContent = state.fuelEffUnit;
       setFuelMode(target.fuelMode || 'direct');
 
       const insAnnual = target.insuranceAnnual !== undefined
@@ -1084,6 +1150,9 @@
       document.getElementById('input-fuel-km').value = 1250;
       document.getElementById('input-fuel-eff').value = 13.0;
       document.getElementById('input-fuel-price').value = 1660;
+      state.fuelEffUnit = 'km/L';
+      const unitEl = document.getElementById('unit-fuel-eff');
+      if (unitEl) unitEl.textContent = 'km/L';
       setFuelMode('direct');
 
       syncInsurance(1440000);
