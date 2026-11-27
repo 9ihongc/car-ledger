@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>월간 차계부 - 자동차 유지비 계산기</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard 웹폰트 -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-variant-numeric: tabular-nums;
+      background-color: #f4f6f8;
+      color: #111827;
+    }
+    /* 커스텀 레인지 슬라이더 스타일 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      background: #e5e7eb;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1e293b;
+      cursor: pointer;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1e293b;
+      cursor: pointer;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+    }
+    /* 숫자 입력창 화살표 제거 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-slate-200 selection:text-slate-900">
+
+  <!-- 상단 헤더 영역 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">월간 차계부</h1>
+      </div>
+
+      <button type="button" onclick="resetToDefault()" class="px-3 py-1.5 text-xs sm:text-sm text-slate-600 hover:text-slate-900 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg transition-colors">
+        초기화
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 컨테이너 -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- 2단 레이아웃: 좌측 입력 5개 카드 / 우측 실시간 요약 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 좌측: Top 5 입력 카드 목록 (7컬럼) -->
+      <div class="lg:col-span-7 space-y-4">
+
+        <!-- ========================================================= -->
+        <!-- 1. 자동차 할부금 (고정비) -->
+        <!-- ========================================================= -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+          <div class="flex items-baseline justify-between gap-2 mb-4">
+            <div class="flex items-baseline gap-2">
+              <h2 class="text-base font-bold text-slate-900">1. 자동차 할부금</h2>
+              <span class="text-xs text-slate-400">고정비</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="badge-installment" class="text-base sm:text-lg font-bold text-slate-900">350,000원</span>
+              <span class="text-xs text-slate-400">/ 월</span>
+            </div>
+          </div>
+
+          <!-- 입력 방식 탭 -->
+          <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-lg mb-4">
+            <button type="button" id="tab-inst-direct" onclick="setInstallmentMode('direct')" class="py-1.5 px-2 text-xs sm:text-sm font-semibold rounded-md bg-white text-slate-900 shadow-sm transition-all">
+              직접 입력
+            </button>
+            <button type="button" id="tab-inst-calc" onclick="setInstallmentMode('calc')" class="py-1.5 px-2 text-xs sm:text-sm font-medium rounded-md text-slate-500 hover:text-slate-900 transition-all">
+              차량가·금리 계산
+            </button>
+            <button type="button" id="tab-inst-cash" onclick="setInstallmentMode('cash')" class="py-1.5 px-2 text-xs sm:text-sm font-medium rounded-md text-slate-500 hover:text-slate-900 transition-all">
+              일시불 (0원)
+            </button>
+          </div>
+
+          <!-- 모드 A: 월 할부금 직접 입력 -->
+          <div id="panel-inst-direct" class="space-y-3">
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <input type="number" id="input-inst-direct" value="350000" min="0" max="5000000" step="10000" oninput="onInstallmentDirectInput(this.value)" onblur="normalizeNumberInput(this, 0, syncInstallmentDirect)" class="w-full pl-3.5 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-base font-semibold text-slate-900 focus:border-slate-800 outline-none transition-colors" />
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400">원</span>
+              </div>
+              <button type="button" onclick="adjustValue('input-inst-direct', 50000, syncInstallmentDirect)" class="px-3 py-2 text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-lg transition-colors shrink-0">+5만</button>
+              <button type="button" onclick="adjustValue('input-inst-direct', 100000, syncInstallmentDirect)" class="px-3 py-2 text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-lg transition-colors shrink-0">+10만</button>
+            </div>
+            <input type="range" id="slider-inst-direct" min="0" max="1500000" step="10000" value="350000" oninput="syncInstallmentDirect(this.value)" class="w-full" />
+          </div>
+
+          <!-- 모드 B: 차량가·금리 원리금균등 자동 계산 -->
+          <div id="panel-inst-calc" class="hidden space-y-3 bg-slate-50 p-4 rounded-lg border border-slate-200">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">차량 가격</label>
+                <div class="relative">
+                  <input type="number" id="input-car-price" value="2500" min="0" max="30000" step="50" oninput="recalculateAll()" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-11 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">만 원</span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">선수금</label>
+                <div class="relative">
+                  <input type="number" id="input-down-payment" value="700" min="0" max="30000" step="50" oninput="recalculateAll()" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-11 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">만 원</span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">할부 기간</label>
+                <select id="select-loan-months" onchange="recalculateAll()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none">
+                  <option value="12">12개월 (1년)</option>
+                  <option value="24">24개월 (2년)</option>
+                  <option value="36">36개월 (3년)</option>
+                  <option value="48">48개월 (4년)</option>
+                  <option value="60" selected>60개월 (5년)</option>
+                  <option value="72">72개월 (6년)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">연 금리</label>
+                <div class="relative">
+                  <input type="number" id="input-loan-rate" inputmode="decimal" value="5.5" min="0" max="25" step="0.1" oninput="recalculateAll()" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-7 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
+                </div>
+              </div>
+            </div>
+            <div id="loan-summary-detail" class="text-xs text-slate-500 pt-2 border-t border-slate-200 flex flex-wrap justify-between gap-2">
+              <span>할부 원금: <strong class="text-slate-800">1,800만 원</strong></span>
+              <span>총 할부이자: <strong class="text-slate-800">약 263만 원</strong></span>
+            </div>
+          </div>
+
+          <!-- 모드 C: 일시불 완납 -->
+          <div id="panel-inst-cash" class="hidden p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-600">
+            일시불 완납 기준 월 할부금 0원으로 계산됩니다.
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 2. 주유비 / 충전비 (변동비) -->
+        <!-- ========================================================= -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+          <div class="flex items-baseline justify-between gap-2 mb-4">
+            <div class="flex items-baseline gap-2">
+              <h2 class="text-base font-bold text-slate-900">2. 주유비 · 충전비</h2>
+              <span class="text-xs text-slate-400">변동비</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="badge-fuel" class="text-base sm:text-lg font-bold text-slate-900">160,000원</span>
+              <span class="text-xs text-slate-400">/ 월</span>
+            </div>
+          </div>
+
+          <!-- 입력 방식 탭 -->
+          <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg mb-4">
+            <button type="button" id="tab-fuel-direct" onclick="setFuelMode('direct')" class="py-1.5 px-3 text-xs sm:text-sm font-semibold rounded-md bg-white text-slate-900 shadow-sm transition-all">
+              직접 입력
+            </button>
+            <button type="button" id="tab-fuel-calc" onclick="setFuelMode('calc')" class="py-1.5 px-3 text-xs sm:text-sm font-medium rounded-md text-slate-500 hover:text-slate-900 transition-all">
+              주행거리·연비 계산
+            </button>
+          </div>
+
+          <!-- 모드 A: 월 주유비 직접 입력 -->
+          <div id="panel-fuel-direct" class="space-y-3">
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <input type="number" id="input-fuel-direct" value="160000" min="0" max="2000000" step="10000" oninput="onFuelDirectInput(this.value)" onblur="normalizeNumberInput(this, 0, syncFuelDirect)" class="w-full pl-3.5 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-base font-semibold text-slate-900 focus:border-slate-800 outline-none transition-colors" />
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400">원</span>
+              </div>
+              <button type="button" onclick="adjustValue('input-fuel-direct', 30000, syncFuelDirect)" class="px-3 py-2 text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-lg transition-colors shrink-0">+3만</button>
+              <button type="button" onclick="adjustValue('input-fuel-direct', 50000, syncFuelDirect)" class="px-3 py-2 text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-lg transition-colors shrink-0">+5만</button>
+            </div>
+            <input type="range" id="slider-fuel-direct" min="0" max="600000" step="10000" value="160000" oninput="syncFuelDirect(this.value)" class="w-full" />
+          </div>
+
+          <!-- 모드 B: 주행거리 · 연비 · 유가 계산 -->
+          <div id="panel-fuel-calc" class="hidden space-y-3 bg-slate-50 p-4 rounded-lg border border-slate-200">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">월 주행거리</label>
+                <div class="relative">
+                  <input type="number" id="input-fuel-km" value="1250" min="0" max="10000" step="50" oninput="recalculateAll()" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
+                  <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">km</span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">평균 연비</label>
+                <div class="relative">
+                  <input type="number" id="input-fuel-eff" inputmode="decimal" value="13.0" min="0.1" max="50" step="0.5" oninput="recalculateAll()" onblur="normalizeNumberInput(this, 0.1, recalculateAll)" class="w-full pl-3 pr-11 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
+                  <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">km/L</span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">단가</label>
+                <div class="relative">
+                  <input type="number" id="input-fuel-price" value="1660" min="0" max="5000" step="10" oninput="recalculateAll()" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-7 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
+                  <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">원</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="setFuelPricePreset(1660, 13.0)" class="px-2.5 py-1 text-xs bg-white border border-slate-200 hover:bg-slate-100 rounded-md text-slate-600">휘발유 1,660원</button>
+                <button type="button" onclick="setFuelPricePreset(1530, 14.5)" class="px-2.5 py-1 text-xs bg-white border border-slate-200 hover:bg-slate-100 rounded-md text-slate-600">경유 1,530원</button>
+                <button type="button" onclick="setFuelPricePreset(1050, 9.5)" class="px-2.5 py-1 text-xs bg-white border border-slate-200 hover:bg-slate-100 rounded-md text-slate-600">LPG 1,050원</button>
+                <button type="button" onclick="setFuelPricePreset(340, 5.5)" class="px-2.5 py-1 text-xs bg-white border border-slate-200 hover:bg-slate-100 rounded-md text-slate-600">전기 340원</button>
+              </div>
+              <span id="fuel-usage-detail" class="text-xs text-slate-500">월 약 96.2L(kWh) 사용</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 3. 자동차 보험료 (고정비) -->
+        <!-- ========================================================= -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+          <div class="flex items-baseline justify-between gap-2 mb-4">
+            <div class="flex items-baseline gap-2">
+              <h2 class="text-base font-bold text-slate-900">3. 자동차 보험료</h2>
+              <span class="text-xs text-slate-400">고정비 · 연납 환산</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="badge-insurance" class="text-base sm:text-lg font-bold text-slate-900">120,000원</span>
+              <span class="text-xs text-slate-400">/ 월</span>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="relative">
+              <input type="number" id="input-insurance-annual" value="1440000" min="0" max="10000000" step="50000" oninput="onInsuranceInput(this.value)" onblur="normalizeNumberInput(this, 0, syncInsurance)" class="w-full pl-3.5 pr-16 py-2 bg-white border border-slate-300 rounded-lg text-base font-semibold text-slate-900 focus:border-slate-800 outline-none transition-colors" />
+              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">원 / 연</span>
+            </div>
+            <input type="range" id="slider-insurance-annual" min="0" max="3500000" step="50000" value="1440000" oninput="syncInsurance(this.value)" class="w-full" />
+
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button type="button" onclick="syncInsurance(2200000)" class="px-2.5 py-1 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors">
+                만 26세 미만 첫차 (연 220만)
+              </button>
+              <button type="button" onclick="syncInsurance(1440000)" class="px-2.5 py-1 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors">
+                만 26세 이상 첫차 (연 144만)
+              </button>
+              <button type="button" onclick="syncInsurance(840000)" class="px-2.5 py-1 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600 transition-colors">
+                경력 3년+ (연 84만)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 4. 소모품 · 정비 · 세차비 (변동비) -->
+        <!-- ========================================================= -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+          <div class="flex items-baseline justify-between gap-2 mb-4">
+            <div class="flex items-baseline gap-2">
+              <h2 class="text-base font-bold text-slate-900">4. 소모품 · 정비 · 세차비</h2>
+              <span class="text-xs text-slate-400">변동비</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="badge-maintenance" class="text-base sm:text-lg font-bold text-slate-900">70,000원</span>
+              <span class="text-xs text-slate-400">/ 월</span>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <input type="number" id="input-maintenance" value="70000" min="0" max="1000000" step="10000" oninput="onMaintenanceInput(this.value)" onblur="normalizeNumberInput(this, 0, syncMaintenance)" class="w-full pl-3.5 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-base font-semibold text-slate-900 focus:border-slate-800 outline-none transition-colors" />
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400">원</span>
+              </div>
+              <button type="button" onclick="syncMaintenance(50000)" class="px-3 py-2 text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-lg transition-colors shrink-0">5만</button>
+              <button type="button" onclick="syncMaintenance(70000)" class="px-3 py-2 text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-lg transition-colors shrink-0">7만</button>
+              <button type="button" onclick="syncMaintenance(100000)" class="px-3 py-2 text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-lg transition-colors shrink-0">10만</button>
+            </div>
+            <input type="range" id="slider-maintenance" min="0" max="300000" step="10000" value="70000" oninput="syncMaintenance(this.value)" class="w-full" />
+            <p class="text-xs text-slate-500">엔진오일·타이어·세차 및 소액 통행료·주차비 포함</p>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 5. 자동차세 (고정비 · 비영업용 승용차 기준) -->
+        <!-- ========================================================= -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+          <div class="flex items-baseline justify-between gap-2 mb-4">
+            <div class="flex items-baseline gap-2">
+              <h2 class="text-base font-bold text-slate-900">5. 자동차세</h2>
+              <span class="text-xs text-slate-400">고정비 · 연납 환산</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="badge-tax" class="text-base sm:text-lg font-bold text-slate-900">23,570원</span>
+              <span class="text-xs text-slate-400">/ 월</span>
+            </div>
+          </div>
+
+          <!-- 동력원 구분 -->
+          <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg mb-4">
+            <button type="button" id="tab-tax-ice" onclick="setTaxVehicleType('ice')" class="py-1.5 px-3 text-xs sm:text-sm font-semibold rounded-md bg-white text-slate-900 shadow-sm transition-all">
+              내연기관 · 하이브리드
+            </button>
+            <button type="button" id="tab-tax-ev" onclick="setTaxVehicleType('ev')" class="py-1.5 px-3 text-xs sm:text-sm font-medium rounded-md text-slate-500 hover:text-slate-900 transition-all">
+              전기차 · 수소차
+            </button>
+          </div>
+
+          <!-- 내연기관/하이브리드 입력 패널 -->
+          <div id="panel-tax-ice" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">배기량</label>
+                <div class="relative">
+                  <input type="number" id="input-tax-cc" value="1598" min="0" max="7000" step="10" oninput="recalculateAll()" onblur="normalizeNumberInput(this, 0, recalculateAll)" class="w-full pl-3 pr-9 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">cc</span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">차령 (연식 경감)</label>
+                <select id="select-tax-age" onchange="recalculateAll()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:border-slate-800 outline-none">
+                  <option value="1" selected>1~2년차 (경감 없음)</option>
+                  <option value="3">3년차 (5% 경감)</option>
+                  <option value="4">4년차 (10% 경감)</option>
+                  <option value="5">5년차 (15% 경감)</option>
+                  <option value="6">6년차 (20% 경감)</option>
+                  <option value="7">7년차 (25% 경감)</option>
+                  <option value="8">8년차 (30% 경감)</option>
+                  <option value="9">9년차 (35% 경감)</option>
+                  <option value="10">10년차 (40% 경감)</option>
+                  <option value="11">11년차 (45% 경감)</option>
+                  <option value="12">12년차 이상 (50% 경감)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setCcPreset(998)" class="px-2.5 py-1 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600">998cc</button>
+              <button type="button" onclick="setCcPreset(1598)" class="px-2.5 py-1 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600">1,598cc</button>
+              <button type="button" onclick="setCcPreset(1999)" class="px-2.5 py-1 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600">1,999cc</button>
+              <button type="button" onclick="setCcPreset(2497)" class="px-2.5 py-1 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md text-slate-600">2,497cc</button>
+            </div>
+          </div>
+
+          <!-- 전기차/수소차 안내 패널 -->
+          <div id="panel-tax-ev" class="hidden p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-600">
+            전기차·수소차는 배기량과 관계없이 연 130,000원(지방교육세 포함)이 부과됩니다.
+          </div>
+
+          <!-- 1월 연납 할인 체크박스 및 연간 세액 표시 -->
+          <div class="mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="checkbox-tax-prepay" checked onchange="recalculateAll()" class="w-4 h-4 rounded text-slate-800 focus:ring-slate-700 border-slate-300" />
+              <span class="text-xs sm:text-sm text-slate-700">1월 연납 할인 적용 (약 2.8%)</span>
+            </label>
+            <span id="tax-annual-display" class="text-xs text-slate-500">연 282,838원</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- 우측: 실시간 가계부 요약 (5컬럼, 데스크탑 Sticky) -->
+      <!-- ========================================================= -->
+      <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+
+        <!-- 메인 총지출 요약 카드 -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
+          <div class="text-xs text-slate-500 mb-1">월 예상 총 지출</div>
+
+          <div class="flex items-baseline gap-1 my-1">
+            <span id="summary-monthly-total" class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">723,570</span>
+            <span class="text-sm font-medium text-slate-500">원 / 월</span>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500 pb-4 border-b border-slate-100">
+            <span>연간 환산</span>
+            <span id="summary-annual-total" class="font-medium text-slate-700">연 8,682,840원</span>
+          </div>
+
+          <!-- 고정비 vs 변동비 비교 바 -->
+          <div class="pt-4 space-y-2">
+            <div class="flex justify-between text-xs text-slate-600">
+              <span>고정비 <strong id="summary-fixed-pct" class="text-slate-900 ml-1">68%</strong></span>
+              <span>변동비 <strong id="summary-var-pct" class="text-slate-900 ml-1">32%</strong></span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex">
+              <div id="bar-fixed" class="bg-slate-700 h-full transition-all duration-300" style="width: 68%"></div>
+              <div id="bar-var" class="bg-slate-300 h-full transition-all duration-300" style="width: 32%"></div>
+            </div>
+            <div class="flex justify-between text-xs text-slate-500">
+              <span id="summary-fixed-amount">월 493,570원</span>
+              <span id="summary-var-amount">월 230,000원</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 항목별 비중 & 상세 내역 카드 -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
+          <h3 class="text-sm font-bold text-slate-900 mb-4">항목별 지출 비중</h3>
+
+          <div class="flex flex-col sm:flex-row items-center gap-5 mb-5">
+            <div class="relative w-32 h-32 shrink-0">
+              <svg id="donut-chart" viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+                <circle cx="60" cy="60" r="46" fill="none" stroke="#f1f5f9" stroke-width="14" />
+                <g id="donut-segments"></g>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span class="text-[10px] text-slate-400">할부 제외</span>
+                <span id="donut-pure-maintenance" class="text-xs font-bold text-slate-800 mt-0.5">37.4만 원</span>
+              </div>
+            </div>
+
+            <div class="w-full space-y-2.5" id="breakdown-list">
+              <!-- JS 렌더링 -->
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-4 border-t border-slate-100">
+            <button type="button" onclick="copySummaryToClipboard()" class="py-2 px-3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium rounded-lg transition-colors">
+              결과 복사
+            </button>
+            <button type="button" onclick="openSaveModal()" class="py-2 px-3 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium rounded-lg transition-colors">
+              내역 저장
+            </button>
+          </div>
+        </div>
+
+        <!-- 저장된 내 시나리오 보관함 -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">저장된 계산 내역</h3>
+            <span id="saved-count" class="text-xs text-slate-400">0개</span>
+          </div>
+          <div id="saved-scenarios-list" class="space-y-2 text-xs text-slate-500">
+            <p class="py-3 text-center text-slate-400 bg-slate-50 rounded-lg">저장된 내역이 없습니다.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 하단 기준 안내 -->
+  <footer class="max-w-5xl mx-auto px-4 sm:px-6 pb-10 pt-2">
+    <div class="border-t border-slate-200 pt-4 space-y-1.5 text-xs text-slate-400">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5">
+        <span>비영업용 승용차 세율 기준 · 실제 지출은 보험 조건과 주행 환경에 따라 달라질 수 있습니다.</span>
+        <span>저장한 계산 내역은 현재 기기의 브라우저에만 보관됩니다.</span>
+      </div>
+      <p>참고: 신차·중고차 구매 시 초기 1회성으로 발생하는 취등록세(차량가의 약 7%)는 월간 유지비 항목에서 제외되어 있습니다.</p>
+    </div>
+  </footer>
+
+  <!-- 시나리오 저장 모달 -->
+  <div id="save-modal" onclick="if(event.target === this) closeSaveModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-xl max-w-sm w-full p-5 shadow-lg border border-slate-200">
+      <h3 class="text-base font-bold text-slate-900 mb-1">계산 내역 저장</h3>
+      <p class="text-xs text-slate-500 mb-3.5">구분하기 쉬운 이름을 입력해 주세요.</p>
+      <input type="text" id="input-scenario-name" onkeydown="if(event.key === 'Enter') confirmSaveScenario()" placeholder="예: 60개월 할부 기준" maxlength="25" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 focus:border-slate-800 outline-none mb-4" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeSaveModal()" class="px-3.5 py-2 text-xs sm:text-sm text-slate-600 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg">취소</button>
+        <button type="button" onclick="confirmSaveScenario()" class="px-3.5 py-2 text-xs sm:text-sm font-medium text-white bg-slate-800 hover:bg-slate-900 rounded-lg">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 토스트 알림 메시지 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 translate-y-2">
+    <div id="toast-message" class="bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg">
+      알림 메시지
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'monthly_car_ledger_v1';
+
+    const state = {
+      installmentMode: 'direct',
+      fuelMode: 'direct',
+      taxVehicleType: 'ice',
+      monthlyValues: {
+        installment: 350000,
+        fuel: 160000,
+        insurance: 120000,
+        maintenance: 70000,
+        tax: 23570,
+      },
+    };
+
+    // 유틸리티 함수
+    function formatNumber(num) {
+      return Math.round(Number(num) || 0).toLocaleString('ko-KR');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeNumberInput(inputEl, minVal, callback) {
+      const parsed = parseFloat(inputEl.value);
+      const maxVal = inputEl.max !== '' ? parseFloat(inputEl.max) : Infinity;
+      let safeVal = Number.isFinite(parsed) && parsed >= minVal ? parsed : minVal;
+      if (Number.isFinite(maxVal) && safeVal > maxVal) {
+        safeVal = maxVal;
+      }
+      inputEl.value = safeVal;
+      if (typeof callback === 'function') {
+        callback(safeVal);
+      }
+    }
+
+    function adjustValue(inputId, delta, syncFn) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const current = Math.max(0, parseInt(el.value, 10) || 0);
+      const max = parseInt(el.max, 10) || Number.MAX_SAFE_INTEGER;
+      const next = Math.min(max, current + delta);
+      syncFn(next);
+    }
+
+    // 1. 자동차 할부금 컨트롤
+    function setInstallmentMode(mode) {
+      state.installmentMode = mode;
+      ['direct', 'calc', 'cash'].forEach((m) => {
+        const tab = document.getElementById(`tab-inst-${m}`);
+        const panel = document.getElementById(`panel-inst-${m}`);
+        if (m === mode) {
+          tab.className = 'py-1.5 px-2 text-xs sm:text-sm font-semibold rounded-md bg-white text-slate-900 shadow-sm transition-all';
+          panel.classList.remove('hidden');
+        } else {
+          tab.className = 'py-1.5 px-2 text-xs sm:text-sm font-medium rounded-md text-slate-500 hover:text-slate-900 transition-all';
+          panel.classList.add('hidden');
+        }
+      });
+      recalculateAll();
+    }
+
+    function onInstallmentDirectInput(val) {
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      document.getElementById('slider-inst-direct').value = Math.min(num, 1500000);
+      recalculateAll();
+    }
+
+    function syncInstallmentDirect(val) {
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      document.getElementById('input-inst-direct').value = num;
+      document.getElementById('slider-inst-direct').value = Math.min(num, 1500000);
+      recalculateAll();
+    }
+
+    // 2. 주유비 · 충전비 컨트롤
+    function setFuelMode(mode) {
+      state.fuelMode = mode;
+      ['direct', 'calc'].forEach((m) => {
+        const tab = document.getElementById(`tab-fuel-${m}`);
+        const panel = document.getElementById(`panel-fuel-${m}`);
+        if (m === mode) {
+          tab.className = 'py-1.5 px-3 text-xs sm:text-sm font-semibold rounded-md bg-white text-slate-900 shadow-sm transition-all';
+          panel.classList.remove('hidden');
+        } else {
+          tab.className = 'py-1.5 px-3 text-xs sm:text-sm font-medium rounded-md text-slate-500 hover:text-slate-900 transition-all';
+          panel.classList.add('hidden');
+        }
+      });
+      recalculateAll();
+    }
+
+    function onFuelDirectInput(val) {
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      document.getElementById('slider-fuel-direct').value = Math.min(num, 600000);
+      recalculateAll();
+    }
+
+    function syncFuelDirect(val) {
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      document.getElementById('input-fuel-direct').value = num;
+      document.getElementById('slider-fuel-direct').value = Math.min(num, 600000);
+      recalculateAll();
+    }
+
+    function setFuelPricePreset(price, eff) {
+      document.getElementById('input-fuel-price').value = price;
+      document.getElementById('input-fuel-eff').value = eff;
+      recalculateAll();
+    }
+
+    // 3. 자동차 보험료 컨트롤
+    function onInsuranceInput(val) {
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      document.getElementById('slider-insurance-annual').value = Math.min(num, 3500000);
+      recalculateAll();
+    }
+
+    function syncInsurance(val) {
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      document.getElementById('input-insurance-annual').value = num;
+      document.getElementById('slider-insurance-annual').value = Math.min(num, 3500000);
+      recalculateAll();
+    }
+
+    // 4. 소모품 · 정비 · 세차비 컨트롤
+    function onMaintenanceInput(val) {
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      document.getElementById('slider-maintenance').value = Math.min(num, 300000);
+      recalculateAll();
+    }
+
+    function syncMaintenance(val) {
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      document.getElementById('input-maintenance').value = num;
+      document.getElementById('slider-maintenance').value = Math.min(num, 300000);
+      recalculateAll();
+    }
+
+    // 5. 자동차세 (비영업용 승용차 기준)
+    function setTaxVehicleType(type) {
+      state.taxVehicleType = type;
+      ['ice', 'ev'].forEach((t) => {
+        const tab = document.getElementById(`tab-tax-${t}`);
+        const panel = document.getElementById(`panel-tax-${t}`);
+        if (t === type) {
+          tab.className = 'py-1.5 px-3 text-xs sm:text-sm font-semibold rounded-md bg-white text-slate-900 shadow-sm transition-all';
+          panel.classList.remove('hidden');
+        } else {
+          tab.className = 'py-1.5 px-3 text-xs sm:text-sm font-medium rounded-md text-slate-500 hover:text-slate-900 transition-all';
+          panel.classList.add('hidden');
+        }
+      });
+      recalculateAll();
+    }
+
+    function setCcPreset(cc) {
+      document.getElementById('input-tax-cc').value = cc;
+      recalculateAll();
+    }
+
+    function calculateAnnualNonCommercialTax() {
+      const isPrepay = document.getElementById('checkbox-tax-prepay').checked;
+      let annualTotal = 0;
+
+      if (state.taxVehicleType === 'ev') {
+        annualTotal = 130000;
+      } else {
+        const cc = Math.max(0, parseInt(document.getElementById('input-tax-cc').value, 10) || 0);
+        const age = parseInt(document.getElementById('select-tax-age').value, 10) || 1;
+
+        let ratePerCc = 200;
+        if (cc <= 1000) ratePerCc = 80;
+        else if (cc <= 1600) ratePerCc = 140;
+
+        const rawBaseTax = cc * ratePerCc;
+        const discountPercent = age <= 2 ? 0 : Math.min(50, (age - 2) * 5);
+        const discountedBase = Math.floor((rawBaseTax * (100 - discountPercent)) / 100);
+        const eduTax = Math.floor(discountedBase * 0.3);
+        annualTotal = discountedBase + eduTax;
+      }
+
+      if (isPrepay) {
+        const prepayDiscount = annualTotal * (11 / 12) * 0.03;
+        annualTotal = Math.round(annualTotal - prepayDiscount);
+      }
+
+      return annualTotal;
+    }
+
+    // 전체 계산 및 UI 업데이트
+    function recalculateAll() {
+      // 1) 할부금 계산
+      let monthlyInstallment = 0;
+      if (state.installmentMode === 'direct') {
+        monthlyInstallment = Math.max(0, parseInt(document.getElementById('input-inst-direct').value, 10) || 0);
+      } else if (state.installmentMode === 'calc') {
+        const carPrice = Math.max(0, parseFloat(document.getElementById('input-car-price').value) || 0);
+        const downPayment = Math.max(0, parseFloat(document.getElementById('input-down-payment').value) || 0);
+        const months = Math.max(1, parseInt(document.getElementById('select-loan-months').value, 10) || 60);
+        const annualRate = Math.max(0, parseFloat(document.getElementById('input-loan-rate').value) || 0);
+        const loanDetailEl = document.getElementById('loan-summary-detail');
+
+        if (downPayment > carPrice) {
+          monthlyInstallment = 0;
+          loanDetailEl.innerHTML = `<span class="text-amber-600">선수금이 차량 가격을 초과했습니다.</span>`;
+        } else {
+          const principalWon = (carPrice - downPayment) * 10000;
+          if (principalWon === 0) {
+            monthlyInstallment = 0;
+          } else if (annualRate === 0) {
+            monthlyInstallment = Math.round(principalWon / months);
+          } else {
+            const monthlyRate = annualRate / 100 / 12;
+            const factor = Math.pow(1 + monthlyRate, months);
+            monthlyInstallment = Math.round((principalWon * monthlyRate * factor) / (factor - 1));
+          }
+          const totalPaid = monthlyInstallment * months;
+          const totalInterestMan = Math.max(0, Math.round((totalPaid - principalWon) / 10000));
+          const principalMan = Math.round(principalWon / 10000);
+          loanDetailEl.innerHTML = `
+            <span>할부 원금: <strong class="text-slate-800">${formatNumber(principalMan)}만 원</strong></span>
+            <span>총 할부이자: <strong class="text-slate-800">약 ${formatNumber(totalInterestMan)}만 원</strong></span>
+          `;
+        }
+      } else {
+        monthlyInstallment = 0;
+      }
+
+      // 2) 주유비 · 충전비 계산
+      let monthlyFuel = 0;
+      if (state.fuelMode === 'direct') {
+        monthlyFuel = Math.max(0, parseInt(document.getElementById('input-fuel-direct').value, 10) || 0);
+      } else {
+        const km = Math.max(0, parseFloat(document.getElementById('input-fuel-km').value) || 0);
+        const rawEff = parseFloat(document.getElementById('input-fuel-eff').value);
+        const price = Math.max(0, parseFloat(document.getElementById('input-fuel-price').value) || 0);
+        const usageDetailEl = document.getElementById('fuel-usage-detail');
+
+        if (Number.isFinite(rawEff) && rawEff > 0) {
+          const usageAmount = km / rawEff;
+          monthlyFuel = Math.round(usageAmount * price);
+          if (usageDetailEl) {
+            usageDetailEl.textContent = `월 약 ${usageAmount.toFixed(1)}L(kWh) 사용`;
+          }
+        } else {
+          monthlyFuel = 0;
+          if (usageDetailEl) {
+            usageDetailEl.textContent = `연비를 입력해 주세요`;
+          }
+        }
+      }
+
+      // 3) 보험료 계산
+      const annualIns = Math.max(0, parseInt(document.getElementById('input-insurance-annual').value, 10) || 0);
+      const monthlyInsurance = Math.round(annualIns / 12);
+
+      // 4) 소모품 · 정비 · 세차비
+      const monthlyMaintenance = Math.max(0, parseInt(document.getElementById('input-maintenance').value, 10) || 0);
+
+      // 5) 자동차세 계산
+      const annualTax = calculateAnnualNonCommercialTax();
+      const monthlyTax = Math.round(annualTax / 12);
+
+      // 상태 업데이트
+      state.monthlyValues = {
+        installment: monthlyInstallment,
+        fuel: monthlyFuel,
+        insurance: monthlyInsurance,
+        maintenance: monthlyMaintenance,
+        tax: monthlyTax,
+      };
+
+      // 각 카드 우측 금액 표시
+      document.getElementById('badge-installment').textContent = `${formatNumber(monthlyInstallment)}원`;
+      document.getElementById('badge-fuel').textContent = `${formatNumber(monthlyFuel)}원`;
+      document.getElementById('badge-insurance').textContent = `${formatNumber(monthlyInsurance)}원`;
+      document.getElementById('badge-maintenance').textContent = `${formatNumber(monthlyMaintenance)}원`;
+      document.getElementById('badge-tax').textContent = `${formatNumber(monthlyTax)}원`;
+      document.getElementById('tax-annual-display').textContent = `연 ${formatNumber(annualTax)}원`;
+
+      // 합계 및 고정비/변동비 산출
+      const fixedTotal = monthlyInstallment + monthlyInsurance + monthlyTax;
+      const varTotal = monthlyFuel + monthlyMaintenance;
+      const grandTotal = fixedTotal + varTotal;
+      const pureMaintenance = grandTotal - monthlyInstallment;
+
+      document.getElementById('summary-monthly-total').textContent = formatNumber(grandTotal);
+      document.getElementById('summary-annual-total').textContent = `연 ${formatNumber(grandTotal * 12)}원`;
+
+      const fixedPct = grandTotal > 0 ? Math.round((fixedTotal / grandTotal) * 100) : 0;
+      const varPct = grandTotal > 0 ? 100 - fixedPct : 0;
+
+      document.getElementById('summary-fixed-pct').textContent = `${fixedPct}%`;
+      document.getElementById('summary-var-pct').textContent = `${varPct}%`;
+      document.getElementById('bar-fixed').style.width = `${fixedPct}%`;
+      document.getElementById('bar-var').style.width = `${varPct}%`;
+      document.getElementById('summary-fixed-amount').textContent = `월 ${formatNumber(fixedTotal)}원`;
+      document.getElementById('summary-var-amount').textContent = `월 ${formatNumber(varTotal)}원`;
+
+      document.getElementById('donut-pure-maintenance').textContent =
+        pureMaintenance >= 10000
+          ? `${(pureMaintenance / 10000).toFixed(1)}만 원`
+          : `${formatNumber(pureMaintenance)}원`;
+
+      const items = [
+        { key: 'installment', label: '1. 할부금', amount: monthlyInstallment, color: '#1e293b' },
+        { key: 'fuel', label: '2. 주유비', amount: monthlyFuel, color: '#475569' },
+        { key: 'insurance', label: '3. 보험료', amount: monthlyInsurance, color: '#64748b' },
+        { key: 'maintenance', label: '4. 소모품·정비', amount: monthlyMaintenance, color: '#94a3b8' },
+        { key: 'tax', label: '5. 자동차세', amount: monthlyTax, color: '#cbd5e1' },
+      ];
+
+      renderDonutChart(items, grandTotal);
+      renderBreakdownList(items, grandTotal);
+    }
+
+    function renderDonutChart(items, total) {
+      const container = document.getElementById('donut-segments');
+      container.innerHTML = '';
+      if (total <= 0) return;
+
+      const radius = 46;
+      const circumference = 2 * Math.PI * radius;
+      let accumulatedRatio = 0;
+
+      const activeItems = items.filter((item) => item.amount > 0);
+      activeItems.forEach((item) => {
+        const ratio = item.amount / total;
+        const dashLength = ratio * circumference;
+        const dashOffset = -accumulatedRatio * circumference;
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', '60');
+        circle.setAttribute('cy', '60');
+        circle.setAttribute('r', String(radius));
+        circle.setAttribute('fill', 'none');
+        circle.setAttribute('stroke', item.color);
+        circle.setAttribute('stroke-width', '14');
+        circle.setAttribute('stroke-dasharray', `${dashLength} ${circumference}`);
+        circle.setAttribute('stroke-dashoffset', String(dashOffset));
+
+        container.appendChild(circle);
+        accumulatedRatio += ratio;
+      });
+    }
+
+    function renderBreakdownList(items, total) {
+      const container = document.getElementById('breakdown-list');
+      container.innerHTML = items
+        .map((item) => {
+          const pct = total > 0 ? Math.round((item.amount / total) * 100) : 0;
+          return `
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.color}"></span>
+                <span class="text-slate-700 truncate">${item.label}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-slate-400 w-8 text-right">${pct}%</span>
+                <span class="font-semibold text-slate-900 w-20 text-right">${formatNumber(item.amount)}원</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // 클립보드 복사
+    function copySummaryToClipboard() {
+      const { installment, fuel, insurance, maintenance, tax } = state.monthlyValues;
+      const total = installment + fuel + insurance + maintenance + tax;
+
+      const text = [
+        `[월간 차계부 유지비 내역]`,
+        `월 예상 총 지출: ${formatNumber(total)}원 (연 ${formatNumber(total * 12)}원)`,
+        `1. 할부금: ${formatNumber(installment)}원`,
+        `2. 주유비: ${formatNumber(fuel)}원`,
+        `3. 보험료(월환산): ${formatNumber(insurance)}원`,
+        `4. 소모품·정비·세차: ${formatNumber(maintenance)}원`,
+        `5. 자동차세(월환산): ${formatNumber(tax)}원`,
+      ].join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast('계산 결과가 클립보드에 복사되었습니다.');
+      } catch (err) {
+        showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // 시나리오 저장 및 관리 (localStorage)
+    function getSavedScenarios() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function openSaveModal() {
+      const modal = document.getElementById('save-modal');
+      const input = document.getElementById('input-scenario-name');
+      input.value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeSaveModal() {
+      const modal = document.getElementById('save-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmSaveScenario() {
+      const input = document.getElementById('input-scenario-name');
+      const name = input.value.trim() || `저장 내역 #${getSavedScenarios().length + 1}`;
+      const { installment, fuel, insurance, maintenance, tax } = state.monthlyValues;
+      const total = installment + fuel + insurance + maintenance + tax;
+
+      const record = {
+        id: String(Date.now()),
+        name,
+        total,
+        values: { ...state.monthlyValues },
+        installmentMode: state.installmentMode,
+        carPrice: document.getElementById('input-car-price').value,
+        downPayment: document.getElementById('input-down-payment').value,
+        loanMonths: document.getElementById('select-loan-months').value,
+        loanRate: document.getElementById('input-loan-rate').value,
+        fuelMode: state.fuelMode,
+        fuelKm: document.getElementById('input-fuel-km').value,
+        fuelEff: document.getElementById('input-fuel-eff').value,
+        fuelPrice: document.getElementById('input-fuel-price').value,
+        insuranceAnnual: document.getElementById('input-insurance-annual').value,
+        taxVehicleType: state.taxVehicleType,
+        taxCc: document.getElementById('input-tax-cc').value,
+        taxAge: document.getElementById('select-tax-age').value,
+        taxPrepay: document.getElementById('checkbox-tax-prepay').checked,
+      };
+
+      try {
+        const list = getSavedScenarios();
+        list.unshift(record);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 20)));
+        closeSaveModal();
+        renderSavedScenarios();
+        showToast('계산 내역이 저장되었습니다.');
+      } catch (err) {
+        closeSaveModal();
+        showToast('브라우저 저장소 제한으로 저장하지 못했습니다.');
+      }
+    }
+
+    function renderSavedScenarios() {
+      const list = getSavedScenarios();
+      const countEl = document.getElementById('saved-count');
+      const container = document.getElementById('saved-scenarios-list');
+
+      countEl.textContent = `${list.length}개`;
+
+      if (list.length === 0) {
+        container.innerHTML = `<p class="py-3 text-center text-slate-400 bg-slate-50 rounded-lg">저장된 내역이 없습니다.</p>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map(
+          (item) => `
+          <div class="flex items-center justify-between gap-2 p-2.5 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200/80 transition-colors">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-800 truncate">${escapeHtml(item.name)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">월 ${formatNumber(item.total)}원</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="loadScenario('${escapeHtml(item.id)}')" class="px-2 py-1 text-[11px] font-medium bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded">불러오기</button>
+              <button type="button" onclick="deleteScenario('${escapeHtml(item.id)}')" class="px-2 py-1 text-[11px] text-slate-400 hover:text-red-600 rounded">삭제</button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function loadScenario(id) {
+      const list = getSavedScenarios();
+      const target = list.find((item) => item.id === id);
+      if (!target) return;
+
+      const vals = target.values || {};
+      const instVal = Number(vals.installment) || 0;
+      const fuelVal = Number(vals.fuel) || 0;
+      const maintVal = Number(vals.maintenance) || 0;
+
+      document.getElementById('input-inst-direct').value = instVal;
+      document.getElementById('slider-inst-direct').value = Math.min(instVal, 1500000);
+      if (target.carPrice !== undefined) document.getElementById('input-car-price').value = target.carPrice;
+      if (target.downPayment !== undefined) document.getElementById('input-down-payment').value = target.downPayment;
+      if (target.loanMonths !== undefined) document.getElementById('select-loan-months').value = target.loanMonths;
+      if (target.loanRate !== undefined) document.getElementById('input-loan-rate').value = target.loanRate;
+      setInstallmentMode(target.installmentMode || 'direct');
+
+      document.getElementById('input-fuel-direct').value = fuelVal;
+      document.getElementById('slider-fuel-direct').value = Math.min(fuelVal, 600000);
+      if (target.fuelKm !== undefined) document.getElementById('input-fuel-km').value = target.fuelKm;
+      if (target.fuelEff !== undefined) document.getElementById('input-fuel-eff').value = target.fuelEff;
+      if (target.fuelPrice !== undefined) document.getElementById('input-fuel-price').value = target.fuelPrice;
+      setFuelMode(target.fuelMode || 'direct');
+
+      const insAnnual = target.insuranceAnnual !== undefined
+        ? (Number(target.insuranceAnnual) || 0)
+        : (Number(vals.insurance) || 0) * 12;
+      syncInsurance(insAnnual);
+      syncMaintenance(maintVal);
+
+      if (target.taxCc !== undefined) document.getElementById('input-tax-cc').value = target.taxCc;
+      if (target.taxAge !== undefined) document.getElementById('select-tax-age').value = target.taxAge;
+      if (target.taxPrepay !== undefined) document.getElementById('checkbox-tax-prepay').checked = Boolean(target.taxPrepay);
+      setTaxVehicleType(target.taxVehicleType || 'ice');
+
+      showToast(`'${target.name}' 내역을 불러왔습니다.`);
+    }
+
+    function deleteScenario(id) {
+      try {
+        const filtered = getSavedScenarios().filter((item) => item.id !== id);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+        renderSavedScenarios();
+        showToast('저장된 내역을 삭제했습니다.');
+      } catch (err) {
+        showToast('삭제 중 오류가 발생했습니다.');
+      }
+    }
+
+    // 기본값 초기화
+    function resetToDefault() {
+      document.getElementById('input-inst-direct').value = 350000;
+      document.getElementById('slider-inst-direct').value = 350000;
+      document.getElementById('input-car-price').value = 2500;
+      document.getElementById('input-down-payment').value = 700;
+      document.getElementById('select-loan-months').value = '60';
+      document.getElementById('input-loan-rate').value = 5.5;
+      setInstallmentMode('direct');
+
+      document.getElementById('input-fuel-direct').value = 160000;
+      document.getElementById('slider-fuel-direct').value = 160000;
+      document.getElementById('input-fuel-km').value = 1250;
+      document.getElementById('input-fuel-eff').value = 13.0;
+      document.getElementById('input-fuel-price').value = 1660;
+      setFuelMode('direct');
+
+      syncInsurance(1440000);
+      syncMaintenance(70000);
+
+      document.getElementById('input-tax-cc').value = 1598;
+      document.getElementById('select-tax-age').value = '1';
+      document.getElementById('checkbox-tax-prepay').checked = true;
+      setTaxVehicleType('ice');
+
+      showToast('기본값으로 초기화되었습니다.');
+    }
+
+    // 토스트 알림
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // ESC 키로 모달 닫기
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('save-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          closeSaveModal();
+        }
+      }
+    });
+
+    // 초기 실행
+    window.addEventListener('DOMContentLoaded', () => {
+      recalculateAll();
+      renderSavedScenarios();
+    });
+  </script>
+</body>
+</html>
